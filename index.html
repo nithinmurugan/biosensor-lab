@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BIOSENSOR LAB 2026 | Virtual Biomedical Sensing & Instrumentation Laboratory</title>
+
+  <!-- SEO & Educational Metadata -->
+  <meta name="description"
+    content="State-of-the-art interactive virtual laboratory for 2nd & 3rd year Biomedical Engineering students. Explore 12 biomedical instruments with live waveform simulators and compete in the 5-stage Biosensor Challenge.">
+  <meta name="keywords"
+    content="Biosensor Lab 2026, Biomedical Engineering, ECG, PPG, Pulse Oximeter, EMG, EEG, EOG, Glucose Biosensor, Lactate Sensor, pH Sensor, ISE, Potentiostat, Cyclic Voltammetry">
+  <meta name="author" content="Department of Biomedical Engineering">
+
+  <!-- PWA & Mobile Web Capabilities -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#00e5ff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BiosensorLab">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+  <!-- Google Fonts: Outfit, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+
+  <!-- Font Awesome 6 Pro / Free CDN for Crisp Scientific Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Application Stylesheets -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/equipment.css">
+  <link rel="stylesheet" href="css/challenge.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+
+<body>
+
+  <!-- Dynamic Interactive Particle & Biopotential Lattice Canvas -->
+  <canvas id="bg-canvas"></canvas>
+
+  <div class="lab-app-wrapper">
+
+    <!-- Header Navigation -->
+    <header class="lab-header">
+      <div class="lab-container header-content">
+
+        <!-- Brand Logo -->
+        <a href="#" class="lab-brand">
+          <div class="brand-icon-box">
+            <i class="fa-solid fa-dna"></i>
+          </div>
+          <div class="brand-title-group">
+            <h1>BIOSENSOR LAB <span class="year-pill">2026</span></h1>
+            <span class="brand-subtitle">Virtual Biomedical Sensing & Instrumentation</span>
+          </div>
+        </a>
+
+        <!-- Main Navigation Tabs -->
+        <nav class="lab-nav-tabs" aria-label="Laboratory Modules">
+          <button class="lab-nav-tab active" data-tab="equipment" id="tab-btn-equipment">
+            <i class="fa-solid fa-microscope"></i>
+            <span>Explore Equipment</span>
+          </button>
+          <button class="lab-nav-tab" data-tab="challenge" id="tab-btn-challenge">
+            <i class="fa-solid fa-gamepad"></i>
+            <span>Sensing Challenge</span>
+          </button>
+          <button class="lab-nav-tab" data-tab="matrix" id="tab-btn-matrix">
+            <i class="fa-solid fa-table-cells"></i>
+            <span>Comparison Matrix</span>
+          </button>
+          <button class="lab-nav-tab tab-imaging-badge" data-tab="imaging" id="tab-btn-imaging">
+            <i class="fa-solid fa-wave-square"></i>
+            <span>Biomedical Imaging</span>
+            <span class="tab-badge-pill">Pavilion</span>
+          </button>
+        </nav>
+
+        <!-- Utility Controls -->
+        <div class="header-actions">
+          <button class="install-pwa-btn" id="install-pwa-btn" style="display: none;" title="Install Biosensor Lab as an Offline Desktop/Mobile App">
+            <i class="fa-solid fa-cloud-arrow-down"></i>
+            <span>Install App</span>
+          </button>
+          <button class="audio-btn" id="audio-toggle-btn" title="Toggle Lab Synthesized Sound Effects">
+            <i class="fa-solid fa-volume-high"></i>
+            <span>Audio Active</span>
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Telemetry Status Ribbon -->
+    <div class="lab-telemetry-banner">
+      <div class="lab-container telemetry-inner">
+        <div class="telemetry-status-item" id="network-telemetry-item">
+          <span class="status-dot" id="network-status-dot"></span>
+          <span>SYSTEM MODE: <strong id="network-status-text">OFFLINE READY</strong></span>
+        </div>
+        <div class="telemetry-status-item">
+          <span class="status-dot"></span>
+          <span>AFE SAMPLING: <strong>24-BIT SIGMA-DELTA (1.0 kSPS)</strong></span>
+        </div>
+        <div class="telemetry-status-item">
+          <i class="fa-solid fa-shield-halved" style="color: var(--accent-cyan);"></i>
+          <span>PATIENT ISOLATION: <strong>IEC 60601-1 TYPE BF/CF (ACTIVE)</strong></span>
+        </div>
+        <div class="telemetry-status-item">
+          <i class="fa-solid fa-graduation-cap" style="color: var(--accent-emerald);"></i>
+          <span>CURRICULUM LEVEL: <strong>BME 2nd & 3rd YEAR CORE</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Laboratory Workspace -->
+    <main class="lab-main-content">
+      <div class="lab-container">
+
+        <!-- ================================================================= -->
+        <!-- TAB 1: 🔬 EXPLORE THE EQUIPMENT (12 INSTRUMENTS) -->
+        <!-- ================================================================= -->
+        <section class="lab-tab-panel active" id="panel-equipment">
+
+          <!-- Hero Section -->
+          <div class="lab-hero-banner">
+            <div class="hero-glow-orb"></div>
+            <div class="hero-tag">
+              <i class="fa-solid fa-flask-vial"></i>
+              <span>INTERACTIVE INSTRUMENTATION SUITE</span>
+            </div>
+            <h2 class="hero-title">Explore Biomedical Sensing Equipment</h2>
+            <p class="hero-desc">
+              Interact with all 12 core biopotential, optical, potentiometric, and electrochemical diagnostic
+              instruments. Click any instrument card to launch its real-time oscilloscope simulator, signal-flow
+              schematics, AFE circuitry, clinical applications, and mastery checks.
+            </p>
+          </div>
+
+          <!-- Filter & Search Controls -->
+          <div class="equip-controls-bar">
+            <div class="equip-filters-group">
+              <button class="equip-filter-btn active" data-category="all">All Instruments (12)</button>
+              <button class="equip-filter-btn" data-category="biopotential">Biopotential (ECG, EMG, EEG, EOG)</button>
+              <button class="equip-filter-btn" data-category="optical">Optical (PPG, Pulse Ox)</button>
+              <button class="equip-filter-btn" data-category="potentiometric">Potentiometric (pH, ISE)</button>
+              <button class="equip-filter-btn" data-category="electrochemical">Electrochemical (Glucose, Lactate,
+                Potentiostat, Analyzer)</button>
+            </div>
+
+            <div class="equip-search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="equip-search-input" class="equip-search-input"
+                placeholder="Search measurand, principle, or sensor...">
+            </div>
+          </div>
+
+          <!-- 12 Equipment Cards Dynamic Grid -->
+          <div class="equipment-grid" id="equipment-grid">
+            <!-- Dynamically populated by EquipmentViewer -->
+          </div>
+
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- TAB 2: 🎮 BIOSENSOR & BIOMEDICAL SENSING CHALLENGE -->
+        <!-- ================================================================= -->
+        <section class="lab-tab-panel" id="panel-challenge">
+
+          <div class="lab-hero-banner">
+            <div class="hero-glow-orb"></div>
+            <div class="hero-tag"
+              style="border-color: rgba(6, 182, 212, 0.4); color: var(--accent-cyan); background: rgba(6, 182, 212, 0.12);">
+              <i class="fa-solid fa-gamepad"></i>
+              <span>GAMIFIED COMPETENCY TOURNAMENT</span>
+            </div>
+            <h2 class="hero-title">Biosensor & Biomedical Sensing Challenge</h2>
+            <p class="hero-desc">
+              Test your engineering prowess across 5 dynamic tournament stages: Equipment Identification, Biophysical
+              Principles, Real-Time Waveform Matching, Emergency Clinical Triage, and Hands-on Signal Chain Circuit
+              Building. Score points out of 100 to earn your official <strong>Laboratory Rank & Competency
+                Certificate</strong>!
+            </p>
+          </div>
+
+          <!-- Challenge Arena Container -->
+          <div id="challenge-game-container">
+            <!-- Dynamically populated by ChallengeGame -->
+          </div>
+
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- TAB 3: 📊 SENSOR COMPARISON MATRIX -->
+        <!-- ================================================================= -->
+        <section class="lab-tab-panel" id="panel-matrix">
+
+          <div class="lab-hero-banner">
+            <div class="hero-glow-orb"></div>
+            <div class="hero-tag"
+              style="border-color: rgba(139, 92, 246, 0.4); color: var(--accent-violet); background: rgba(139, 92, 246, 0.12);">
+              <i class="fa-solid fa-table"></i>
+              <span>RAPID COMPARATIVE REFERENCE</span>
+            </div>
+            <h2 class="hero-title">Biomedical Sensor & Transducer Matrix</h2>
+            <p class="hero-desc">
+              High-yield comparative reference chart summarizing signal amplitudes, frequency bandwidths, transduction
+              mechanisms, and primary clinical applications across all 12 instruments.
+            </p>
+          </div>
+
+          <div class="matrix-card">
+            <div class="matrix-header">
+              <h3>Comprehensive Transducer Specification Table</h3>
+            </div>
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th>Instrument / Sensor</th>
+                  <th>Category</th>
+                  <th>Primary Measurand & Unit</th>
+                  <th>Typical Amplitude Range</th>
+                  <th>Frequency Bandwidth</th>
+                  <th>Core Transduction Principle</th>
+                  <th>Gold-Standard Clinical Use</th>
+                </tr>
+              </thead>
+              <tbody id="matrix-table-body">
+                <!-- Dynamically populated by BiosensorLabApp -->
+              </tbody>
+            </table>
+          </div>
+
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- TAB 4: 📡 BIOMEDICAL IMAGING PAVILION TEASER -->
+        <!-- ================================================================= -->
+        <section class="lab-tab-panel" id="panel-imaging">
+
+          <div class="imaging-pavilion-card">
+            <div class="imaging-badge">
+              <i class="fa-solid fa-layer-group"></i>
+              <span>DEDICATED MODALITY DOMAIN</span>
+            </div>
+            <h2 class="imaging-title">Biomedical Imaging Pavilion</h2>
+            <p class="imaging-desc">
+              Per biomedical instrumentation taxonomy, acoustic wave propagation and tomographic reconstruction systems
+              (such as <strong>Diagnostic Ultrasound</strong>, <strong>Magnetic Resonance Imaging (MRI)</strong>, and
+              <strong>Computed Tomography (CT)</strong>) operate on distinct physics compared to biopotential and
+              electrochemical biosensors. They are housed in our dedicated <em>Biomedical Imaging Systems Pavilion</em>.
+            </p>
+
+            <div class="imaging-grid-preview">
+              <div class="imaging-modality-pill">
+                <i class="fa-solid fa-satellite-dish"></i>
+                <h5>Ultrasound Imaging</h5>
+                <p>Piezoelectric PZT crystal acoustic reflection, B-mode, Doppler blood velocity.</p>
+              </div>
+              <div class="imaging-modality-pill">
+                <i class="fa-solid fa-magnet"></i>
+                <h5>Magnetic Resonance (MRI)</h5>
+                <p>Proton nuclear magnetic resonance (NMR), RF excitation & gradient field spatial encoding.</p>
+              </div>
+              <div class="imaging-modality-pill">
+                <i class="fa-solid fa-x-ray"></i>
+                <h5>Computed Tomography (CT)</h5>
+                <p>X-ray attenuation projections & filtered back-projection Radon transform reconstruction.</p>
+              </div>
+              <div class="imaging-modality-pill">
+                <i class="fa-solid fa-eye"></i>
+                <h5>Optical Coherence (OCT)</h5>
+                <p>Low-coherence optical interferometry for micrometer retinal cross-sections.</p>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Deep-Dive Modal Learning Panel (10 Sections) -->
+    <div class="equipment-detail-modal" id="equipment-detail-modal" role="dialog" aria-modal="true">
+      <div class="modal-content-container">
+        <!-- Rendered by EquipmentViewer -->
+      </div>
+    </div>
+
+    <!-- Lab Footer -->
+    <footer class="lab-footer">
+      <div class="lab-container footer-content">
+        <div class="footer-left">
+          <i class="fa-solid fa-dna" style="color: var(--accent-cyan);"></i>
+          <span><strong>BIOSENSOR LAB 2026</strong> — Department of Biomedical Engineering. Designed for 2nd & 3rd Year
+            BME Students.</span>
+        </div>
+        <div class="footer-links">
+          <a href="#" onclick="document.getElementById('tab-btn-equipment').click(); return false;">Equipment Suite</a>
+          <a href="#" onclick="document.getElementById('tab-btn-challenge').click(); return false;">Sensing
+            Challenge</a>
+          <a href="#" onclick="document.getElementById('tab-btn-matrix').click(); return false;">Sensor Matrix</a>
+          <a href="#" onclick="document.getElementById('tab-btn-imaging').click(); return false;">Imaging Pavilion</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Application Entry Point -->
+  <script type="module" src="js/app.js"></script>
+</body>
+
+</html>
